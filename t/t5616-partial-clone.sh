@@ -791,6 +791,18 @@ test_expect_success 'merge does not lazy-fetch locally written objects' '
 	test_cmp server/only-in-C client/only-in-C
 '
 
+test_expect_success 'fetch --filter from multiple remotes is rejected' '
+	test_when_finished "rm -rf multi-server multi-client" &&
+	test_create_repo multi-server &&
+	test_config -C multi-server uploadpack.allowfilter 1 &&
+	test_config -C multi-server uploadpack.allowanysha1inwant 1 &&
+	test_commit -C multi-server one &&
+	git clone --filter=blob:none "file://$(pwd)/multi-server" multi-client &&
+	git -C multi-client remote add other "file://$(pwd)/multi-server" &&
+	test_must_fail git -C multi-client fetch --all --filter=blob:none 2>err &&
+	test_grep "can only be used when fetching from one remote" err
+'
+
 . "$TEST_DIRECTORY"/lib-httpd.sh
 start_httpd
 

@@ -2899,8 +2899,8 @@ int cmd_fetch(int argc,
 		int max_children = max_jobs;
 
 		if (filter_options.choice)
-			die(_("--filter can only be used with the remote "
-			      "configured in extensions.partialclone"));
+			die(_("--filter can only be used when fetching "
+			      "from one remote"));
 
 		if (atomic_fetch)
 			die(_("--atomic can only be used when fetching "
